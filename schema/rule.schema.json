@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alex-Cosma/errata-achizitii-publice/schema/rule.schema.json",
+  "title": "Regulă",
+  "description": "Antetul unui fișier rules/<id>.md: o corectură care se aplică unei clase întregi de rânduri. Antetul are doar rânduri `cheie: valoare`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "source", "action", "affected", "affectedAt", "status", "proposedBy", "created"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+-r[0-9]{3,}$" },
+    "title": { "type": "string", "minLength": 10 },
+    "source": { "enum": ["seap", "ted", "onrc", "mf"] },
+    "action": { "enum": ["replace", "exclude-from-totals", "confirm", "merge-into", "link", "detach", "classify"] },
+    "affected": { "description": "Câte rânduri atinge regula la data `affectedAt`, în datele contribuitorului.", "type": "integer" },
+    "affectedAt": { "type": "string", "format": "date" },
+    "status": { "enum": ["proposed", "verified", "disputed", "withdrawn"] },
+    "proposedBy": { "type": "string", "pattern": "^[a-z0-9]+$" },
+    "confirmedBy": { "description": "Contribuitori, despărțiți prin virgulă.", "type": "string" },
+    "implementation": { "description": "Codul public care aplică regula.", "type": "string", "format": "uri" },
+    "created": { "type": "string", "format": "date" },
+    "updated": { "type": "string", "format": "date" }
+  }
+}

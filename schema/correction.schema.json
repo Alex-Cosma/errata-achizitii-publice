@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alex-Cosma/errata-achizitii-publice/schema/correction.schema.json",
+  "title": "Corectură",
+  "description": "O corectură la un singur rând dintr-o sursă publică de date despre achiziții. O linie dintr-un fișier corrections/<kind>.jsonl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "source", "record", "field", "observed", "action", "reasoning", "evidence", "status", "proposedBy", "created"],
+  "properties": {
+    "id": {
+      "description": "Numele contribuitorului (din contributors.json), o liniuță și un număr. Nu se schimbă niciodată și nu se refolosește.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+-[0-9]{4,}$"
+    },
+    "kind": {
+      "description": "Felul corecturii, unul din kinds.json. E și numele fișierului.",
+      "type": "string",
+      "pattern": "^[a-z]+(-[a-z]+)*$"
+    },
+    "source": {
+      "description": "Sursa în care stă rândul greșit.",
+      "enum": ["seap", "ted", "onrc", "mf"]
+    },
+    "record": {
+      "description": "Rândul din sursă, numit prin cheile lui publice. Niciodată printr-un id intern al unui proiect.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key"],
+      "properties": {
+        "type": { "enum": ["contract", "notice", "direct-acquisition", "supplier", "authority", "firm"] },
+        "key": { "$ref": "#/$defs/key" },
+        "label": {
+          "description": "Numele rândului, pentru cine citește: firmă, instituție, număr de contract. Niciodată numele unei persoane fizice.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "field": {
+      "description": "Câmpul greșit. null când corectura privește rândul întreg.",
+      "type": ["string", "null"]
+    },
+    "observed": {
+      "description": "Ce spunea sursa când a fost făcută corectura. Corectura se aplică doar cât timp sursa spune același lucru.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "at"],
+      "properties": {
+        "value": { "description": "Valoarea din sursă, exact cum e scrisă. null când câmpul lipsește din sursă.", "type": ["string", "number", "null"] },
+        "at": { "description": "Ziua în care a fost văzută valoarea.", "type": "string", "format": "date" }
+      }
+    },
+    "action": {
+      "description": "Ce se schimbă. replace: `corrected` ia locul valorii. exclude-from-totals: rândul rămâne, dar valoarea lui nu intră în sume. confirm: valoarea pare greșită, dar e bună. merge-into: rândul e aceeași entitate cu `target`. link: rândurile rămân separate, dar țin de aceeași entitate (`relation`). detach: rândul nu se leagă de registrul extern după această cheie. classify: sursa nu dă valoarea; o dă `corrected`.",
+      "enum": ["replace", "exclude-from-totals", "confirm", "merge-into", "link", "detach", "classify"]
+    },
+    "corrected": {
+      "description": "Valoarea bună, la replace și classify. null când nu o știm sau acțiunea nu are una.",
+      "type": ["string", "number", "null"]
+    },
+    "target": {
+      "description": "Celălalt rând, la merge-into și link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key"],
+      "properties": {
+        "type": { "enum": ["contract", "notice", "direct-acquisition", "supplier", "authority", "firm"] },
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "relation": {
+      "description": "La link: `successor` (activitatea continuă sub `target`) sau `secondary-account` (un al doilea cont al aceleiași instituții, pe lângă `target`).",
+      "enum": ["successor", "secondary-account"]
+    },
+    "rule": {
+      "description": "Regula (rules/<id>.md) de la care corectura e o excepție sau pe care o completează.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+-r[0-9]{3,}$"
+    },
+    "reasoning": {
+      "description": "De ce e greșit și de ce aceasta e corectura, în română, pe înțelesul cuiva care nu cunoaște cazul.",
+      "type": "string",
+      "minLength": 30
+    },
+    "evidence": {
+      "description": "Pe ce se sprijină. Cel puțin o dovadă pe care altcineva o poate verifica.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "description": "source-record: alt rând din aceeași sursă. registry: un registru public (ONRC, SIRUTA). official-document: un act (contract semnat, hotărâre, lege). analysis: o comparație pe date, descrisă în `note`. press: un articol.",
+            "enum": ["source-record", "registry", "official-document", "analysis", "press"]
+          },
+          "url": { "type": "string", "format": "uri" },
+          "note": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "status": {
+      "description": "proposed: un contribuitor, cu dovezi. verified: confirmată de cel puțin un alt contribuitor. disputed: un contribuitor o contestă. withdrawn: retrasă, cu motiv; rămâne în fișier.",
+      "enum": ["proposed", "verified", "disputed", "withdrawn"]
+    },
+    "proposedBy": { "type": "string", "pattern": "^[a-z0-9]+$" },
+    "confirmedBy": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+$" } },
+    "disputedBy": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+$" } },
+    "statusNote": { "description": "Motivul contestării sau al retragerii.", "type": "string", "minLength": 10 },
+    "created": { "type": "string", "format": "date" },
+    "updated": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "key": {
+      "description": "Cheile publice ale rândului. Cel puțin una. Vezi README pentru fiecare.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "cui": { "description": "Codul unic de înregistrare, doar cifre.", "type": "string", "pattern": "^[0-9]{2,10}$" },
+        "sicapParticipantId": { "description": "Id-ul numeric al furnizorului sau al autorității în SEAP (e-licitatie).", "type": "integer" },
+        "caNoticeContractId": { "description": "Id-ul contractului în anunțul de atribuire din SEAP.", "type": "integer" },
+        "caNoticeId": { "description": "Id-ul anunțului de atribuire din SEAP.", "type": "integer" },
+        "noticeNo": { "description": "Numărul anunțului, cum îl afișează SEAP (CAN…, SCNA…, PCA…).", "type": "string" },
+        "directAcquisitionId": { "description": "Id-ul achiziției directe în SEAP.", "type": "integer" },
+        "tedNoticeNo": { "description": "Numărul publicației în TED, de forma 123456-2024.", "type": "string", "pattern": "^[0-9]+-[0-9]{4}$" },
+        "name": { "description": "Numele, exact cum e scris în sursă. Doar când rândul nu are alt cod.", "type": "string", "minLength": 1 },
+        "fiscalCodeAsWritten": { "description": "Codul fiscal, exact cum e scris în sursă (greșit sau străin).", "type": "string", "minLength": 1 },
+        "country": { "description": "Țara din sursă, cod ISO de două litere.", "type": "string", "pattern": "^[A-Z]{2}$" },
+        "county": { "description": "Județul din sursă.", "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

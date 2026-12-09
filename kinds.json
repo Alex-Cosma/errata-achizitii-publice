@@ -1,0 +1,11 @@
+{
+  "contract-value": { "title": "Valoarea unui contract", "actions": ["replace", "exclude-from-totals", "confirm"] },
+  "winner-wrong-cui": { "title": "Câștigătorul are CUI-ul altcuiva", "actions": ["replace", "detach"] },
+  "duplicate-entity": { "title": "Aceeași firmă sau instituție, de două ori", "actions": ["merge-into"] },
+  "foreign-as-romanian": { "title": "Firmă străină trecută ca românească", "actions": ["replace"] },
+  "wrong-name": { "title": "Nume greșit", "actions": ["replace"] },
+  "registry-collision": { "title": "CUI-ul din sursă e al altei firme în registru", "actions": ["detach"] },
+  "identity-succession": { "title": "Aceeași instituție sub două CUI-uri", "actions": ["link"] },
+  "authority-locality": { "title": "Localitatea instituției", "actions": ["classify", "replace"] },
+  "buyer-type": { "title": "Tipul cumpărătorului", "actions": ["classify"] }
+}
