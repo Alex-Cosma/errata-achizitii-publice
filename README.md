@@ -11,10 +11,12 @@ construiește pe aceste date le poate aplica, verifica sau contesta.
 |---|---|
 | `corrections/<fel>.jsonl` | corecturile, una pe linie, câte un fișier pentru fiecare fel |
 | `rules/<id>.md` | regulile: corecturi care ating o clasă întreagă de rânduri |
+| `reference/` | nomenclatorul: numele canonice, cu diacritice, ale județelor și localităților |
 | `kinds.json` | felurile de corecturi și acțiunile fiecăruia |
 | `contributors.json` | cine contribuie |
 | `schema/` | forma exactă a unei corecturi și a antetului unei reguli (JSON Schema) |
-| `scripts/` | validatorul și exportul, fără dependențe |
+| `scripts/` | validatorul, căutarea, următorul id și exportul, fără dependențe |
+| `AGENTS.md` | procedura pentru cine contribuie |
 
 ## O corectură
 
@@ -104,9 +106,23 @@ Un rând e numit doar prin cheile lui publice, niciodată printr-un id intern al
    corectură.
 3. Faci ce spune `action`.
 
-Alegi singur de la ce stare aplici: doar `verified` sau și `proposed`.
+Alegi singur de la ce stare aplici: doar `verified` sau și `proposed`. O corectură `withdrawn` nu se aplică niciodată.
+Păstrează și valoarea din sursă și arată că rândul e corectat: o corectură nu ascunde ce a scris sursa.
 
 Dacă vrei un singur fișier, `node scripts/build.mjs` scrie `dist/errata.json` și `dist/errata.csv`.
+
+## Nomenclatorul
+
+Sursele scriu numele fără diacritice („Galati”, „Vanatori”). Asta nu e o eroare, deci nu e o corectură. Ca toate
+aplicațiile să arate același nume, `reference/` ține forma canonică a listelor închise:
+
+| Fișier | Coloane | Rânduri |
+|---|---|---|
+| `reference/counties.csv` | `nuts3`, `name`, `ascii` | cele 41 de județe și București |
+| `reference/localities.csv` | `siruta`, `name`, `kind`, `county` | comunele, orașele, municipiile și sectoarele |
+
+Localitatea se caută după codul SIRUTA, județul după codul NUTS-3 sau după numele fără diacritice (`ascii`). Numele de
+firme nu sunt aici: registrele publice le scriu, de regulă, fără diacritice, deci forma lor ar fi ghicită.
 
 ## O regulă
 
@@ -116,11 +132,16 @@ poată programa. `affected` spune câte rânduri atinge regula în datele celui 
 
 ## Cum contribui
 
+Procedura întreagă, pas cu pas, e în [AGENTS.md](AGENTS.md): e scrisă ca un agent sau un om care are datele propriului
+proiect să poată adăuga, confirma sau contesta corecturi fără să întrebe pe nimeni cum. Pe scurt:
+
 1. Adaugă-te în `contributors.json`, cu un nume scurt din litere mici și cifre.
-2. Adaugă liniile la sfârșitul fișierului din `corrections/`. Id-urile tale sunt `<numele tău>-0001`, `-0002` și așa
-   mai departe; într-un fișier, liniile stau în ordinea id-ului.
-3. Rulează `node scripts/validate.mjs` (Node 20 sau mai nou, nimic de instalat).
-4. Deschide un pull request.
+2. Caută dacă rândul are deja o corectură: `node scripts/find.mjs <cui sau id sau număr de anunț>`.
+3. Adaugă liniile la sfârșitul fișierului din `corrections/`. Id-urile tale sunt `<numele tău>-0001`, `-0002` și așa
+   mai departe (`node scripts/next-id.mjs <numele tău>` îl dă pe următorul); într-un fișier, liniile stau în ordinea
+   id-ului.
+4. Rulează `node scripts/validate.mjs` (Node 20 sau mai nou, nimic de instalat).
+5. Deschide un pull request.
 
 Alte lucruri pe care le poți face:
 
@@ -132,14 +153,21 @@ Alte lucruri pe care le poți face:
 ## Ce nu intră
 
 - **Persoane fizice.** Nicio linie nu numește un PFA, un cabinet individual, o întreprindere individuală sau un
-  administrator. Pentru astfel de cazuri se scrie o regulă, fără nume.
+  administrator. Dacă greșeala se repetă, se scrie o regulă fără nume; altfel cazul rămâne afară.
 - **Corecturi fără dovadă** pe care altcineva o poate verifica.
 - **Semnale, scoruri, opinii.** Aici stau doar erori de date. O corectură nu spune nimic despre buna-credință a cuiva.
+- **Normalizări de afișare, ca niște corecturi.** Diacritice, majuscule, „SC” și „SRL” în jurul numelui nu sunt erori
+  ale sursei. Numele canonice ale județelor și localităților stau în `reference/`.
 
 Nimic nu se șterge: o corectură greșită devine `withdrawn`.
 
 ## Licență
 
-Datele (`corrections/`, `rules/`, `kinds.json`, `contributors.json`) sunt sub
+Datele (`corrections/`, `rules/`, `reference/counties.csv`, `kinds.json`, `contributors.json`) sunt sub
 [CC0 1.0](LICENSE): le poți folosi oricum, fără să ceri voie și fără să citezi. Codul (`scripts/`, `schema/`) e sub
 [MIT](LICENSE-CODE).
+
+O excepție: `reference/localities.csv` cuprinde denumirile din nomenclatorul SIRUTA al INS (semestrul 1, 2026,
+[publicat pe data.gov.ro](https://data.gov.ro/dataset/siruta_s1-2026) sub
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trecute din majuscule în scriere obișnuită, cu „ș” și „ț”
+cu virgulă. Cine folosește fișierul citează sursa: INS, SIRUTA.

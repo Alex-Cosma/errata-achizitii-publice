@@ -14,7 +14,7 @@ export function readCorrections() {
     if (lines.at(-1) === "") lines.pop();
     lines.forEach((line, i) => {
       const at = `corrections/${file}:${i + 1}`;
-      try { rows.push({ at, file, value: JSON.parse(line) }); } catch (e) { rows.push({ at, file, error: `nu e JSON: ${e.message}` }); }
+      try { rows.push({ at, file, line, value: JSON.parse(line) }); } catch (e) { rows.push({ at, file, error: `nu e JSON: ${e.message}` }); }
     });
   }
   return rows;
@@ -77,6 +77,14 @@ export function check(value, schema, root = schema, path = "") {
     }
   }
   return errors;
+}
+
+/** A reference table (reference/<name>.csv): plain cells, no quotes, the first line names the columns. */
+export function readTable(name) {
+  const lines = readFileSync(join(ROOT, "reference", `${name}.csv`), "utf8").split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  const columns = lines[0].split(",");
+  return { columns, rows: lines.slice(1).map((line, i) => ({ at: `reference/${name}.csv:${i + 2}`, line, cells: line.split(","), value: Object.fromEntries(line.split(",").map((c, j) => [columns[j], c])) })) };
 }
 
 /** A name that reads as a natural person's registration: such rows are described by a rule, never listed. */
